@@ -1,0 +1,12 @@
+node_modules
+dist
+.next
+.env
+.env.*
+!.env.example
+*.csv
+*.xlsx
+!협의회_*.md
+uploads
+backups
+.DS_Store

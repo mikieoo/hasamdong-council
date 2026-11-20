@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum CandidateStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum InquiryStatus {
+  RECEIVED
+  CONTACTED
+  APPROVED
+  REJECTED
+}
+
+// 유권자 명부. 점포코드가 유일하며, 한 점포에 휴대폰이 여러 개일 수 있다.
+model Store {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  ownerName String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  phones    StorePhone[]
+  candidates Candidate[]
+  votes     VoteRecord[]
+}
+
+model StorePhone {
+  id      String @id @default(cuid())
+  storeId String
+  phone   String @unique
+  store   Store  @relation(fields: [storeId], references: [id])
+
+  @@index([storeId])
+}
+
+model Election {
+  id               String   @id @default(cuid())
+  title            String
+  candidateStartAt DateTime
+  candidateEndAt   DateTime
+  voteStartAt      DateTime
+  voteEndAt        DateTime
+  createdAt        DateTime @default(now())
+  candidates       Candidate[]
+  ballots          Ballot[]
+  votes            VoteRecord[]
+}
+
+model OtpChallenge {
+  id        String   @id @default(cuid())
+  phone     String
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([phone, createdAt])
+}
+
+model Candidate {
+  id          String          @id @default(cuid())
+  electionId  String
+  storeId     String
+  name        String
+  phone       String
+  intro       String          @default("")
+  pledge      String          @default("")
+  status      CandidateStatus @default(PENDING)
+  number      Int?
+  createdAt   DateTime        @default(now())
+  election    Election        @relation(fields: [electionId], references: [id])
+  store       Store           @relation(fields: [storeId], references: [id])
+  ballots     Ballot[]
+
+  @@unique([electionId, storeId])
+  @@unique([electionId, number])
+}
+
+// 투표용지: 유권자와 연결되는 키·정밀 시각을 두지 않는다.
+model Ballot {
+  id          String    @id @default(uuid()) // cuid 는 시간순이라 VoteRecord 와 순서 대조가 가능 → 무작위 uuid
+  electionId  String
+  candidateId String
+  election    Election  @relation(fields: [electionId], references: [id])
+  candidate   Candidate @relation(fields: [candidateId], references: [id])
+
+  @@index([electionId, candidateId])
+}
+
+// 투표 완료 기록: 어떤 후보인지 저장하지 않는다. 중복 투표는 유일 제약으로 차단.
+model VoteRecord {
+  id         String   @id @default(uuid())
+  electionId String
+  storeId    String
+  election   Election @relation(fields: [electionId], references: [id])
+  store      Store    @relation(fields: [storeId], references: [id])
+
+  @@unique([electionId, storeId])
+}
+
+model Inquiry {
+  id        String        @id @default(cuid())
+  storeName String
+  ownerName String
+  phone     String
+  agreed    Boolean
+  status    InquiryStatus @default(RECEIVED)
+  createdAt DateTime      @default(now())
+}
+
+model Notice {
+  id        String   @id @default(cuid())
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actor     String
+  action    String
+  detail    Json?
+  createdAt DateTime @default(now())
+}

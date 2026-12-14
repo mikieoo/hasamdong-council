@@ -11,7 +11,7 @@ async function main() {
   const kst = (s: string) => new Date(s + '+09:00');
   await prisma.election.deleteMany();
   await prisma.election.create({ data: {
-    title: '제2대 협의회장 선출',
+    title: '하삼동커피 전국 가맹점주 협의회 차기 회장 선거',
     candidateStartAt: kst('2026-11-21T00:00:00'), candidateEndAt: kst('2026-11-25T16:00:00'),
     voteStartAt: kst('2026-12-15T08:00:00'), voteEndAt: kst('2026-12-16T16:00:00'),
   } });

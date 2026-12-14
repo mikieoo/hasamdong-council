@@ -1,4 +1,4 @@
-# SITE_ADDRESS: 운영은 도메인(예: hasamdong-council.kr), 로컬 점검은 localhost
+# SITE_ADDRESS: 운영 도메인(hasamdong-council.kr). 로컬 점검은 localhost
 {$SITE_ADDRESS} {
 	encode gzip zstd
 
@@ -14,4 +14,14 @@
 		Referrer-Policy strict-origin-when-cross-origin
 		-Server
 	}
+}
+
+# www 로 들어오면 본 도메인으로 보낸다
+www.{$SITE_ADDRESS} {
+	redir https://{$SITE_ADDRESS}{uri} permanent
+}
+
+# 도메인 구입 전에 쓰던 임시 주소(11/21~). 이미 공유된 링크가 있을 수 있어 본 도메인으로 보낸다.
+43-203-120-177.sslip.io {
+	redir https://{$SITE_ADDRESS}{uri} permanent
 }

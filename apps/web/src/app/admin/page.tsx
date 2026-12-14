@@ -50,7 +50,7 @@ export default function Admin() {
   return (
     <main style={{ maxWidth: 1000 }}>
       <h1>후보 접수 목록 ({rows.length})</h1>
-      <p><Link href="/admin/roster">유권자 명부 관리 →</Link> · <Link href="/admin/results">선거 집계 →</Link> · <Link href="/admin/inquiries">가입문의 →</Link> · <Link href="/admin/notices">공지사항 →</Link></p>
+      <p><Link href="/admin/roster">유권자 명부 관리 →</Link> · <Link href="/admin/results">선거 집계 →</Link></p>
       {err && <p className="err" role="alert">{err}</p>}
       <div className="card" style={{ overflowX: "auto" }}>
         <table>

@@ -8,13 +8,11 @@ import { OtpModule } from './otp/otp.module';
 import { CandidatesModule } from './candidates/candidates.module';
 import { AdminModule } from './admin/admin.module';
 import { VoteModule } from './vote/vote.module';
-import { InquiriesModule } from './inquiries/inquiries.module';
-import { NoticesModule } from './notices/notices.module';
 
 @Module({
   imports: [
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
-    CommonModule, SmsModule, ElectionModule, OtpModule, CandidatesModule, AdminModule, VoteModule, InquiriesModule, NoticesModule,
+    CommonModule, SmsModule, ElectionModule, OtpModule, CandidatesModule, AdminModule, VoteModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

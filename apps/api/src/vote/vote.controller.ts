@@ -15,5 +15,5 @@ export class VoteController {
 
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   @Post()
-  cast(@CurrentVoter() v: VoterSession, @Body() b: CastVoteDto) { return this.svc.cast(v, b.candidateId); }
+  cast(@CurrentVoter() v: VoterSession, @Body() b: CastVoteDto) { return this.svc.cast(v, b); }
 }

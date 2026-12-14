@@ -6,8 +6,25 @@ import { loadAdminToken } from "@/lib/adminToken";
 
 type Result = {
   election: { title: string } | null; phase?: string; eligible?: number; voted?: number; turnout?: number; totalBallots?: number;
+  mode?: "REFERENDUM" | "CHOICE";
   candidates?: { number: number | null; name: string; storeName: string; votes: number; percent: number }[];
+  candidate?: { number: number | null; name: string; storeName: string };
+  forVotes?: number; againstVotes?: number; forPercent?: number; againstPercent?: number;
 };
+
+function Bar({ label, votes, percent }: { label: React.ReactNode; votes: number; percent: number }) {
+  return (
+    <div style={{ margin: "14px 0" }}>
+      <div className="row" style={{ justifyContent: "space-between" }}>
+        <span>{label}</span>
+        <strong>{votes}표 ({percent}%)</strong>
+      </div>
+      <div style={{ height: 10, background: "var(--line)", borderRadius: 99 }}>
+        <div style={{ width: `${percent}%`, height: "100%", background: "var(--brand)", borderRadius: 99 }} />
+      </div>
+    </div>
+  );
+}
 const PHASE: Record<string, string> = { BEFORE: "등록 전", CANDIDATE: "후보 등록", REVIEW: "검토", VOTE: "투표 중", CLOSED: "종료" };
 
 export default function Results() {
@@ -48,18 +65,15 @@ export default function Results() {
         </div>
         <div className="card">
           <h2>득표 현황 <span className="muted">(관리자 전용 · 열람 기록됨)</span></h2>
-          {data.candidates?.map((c) => (
-            <div key={c.number} style={{ margin: "14px 0" }}>
-              <div className="row" style={{ justifyContent: "space-between" }}>
-                <span>기호 {c.number}번 {c.name} <span className="muted">({c.storeName})</span></span>
-                <strong>{c.votes}표 ({c.percent}%)</strong>
-              </div>
-              <div style={{ height: 10, background: "var(--line)", borderRadius: 99 }}>
-                <div style={{ width: `${c.percent}%`, height: "100%", background: "var(--brand)", borderRadius: 99 }} />
-              </div>
-            </div>
+          {data.mode === "REFERENDUM" && data.candidate && (<>
+            <p>단독 후보 찬반 투표 · <strong>{data.candidate.name}</strong> <span className="muted">({data.candidate.storeName})</span></p>
+            <Bar label="찬성" votes={data.forVotes ?? 0} percent={data.forPercent ?? 0} />
+            <Bar label="반대" votes={data.againstVotes ?? 0} percent={data.againstPercent ?? 0} />
+          </>)}
+          {data.mode !== "REFERENDUM" && data.candidates?.map((c) => (
+            <Bar key={c.number ?? c.name} label={<>기호 {c.number}번 {c.name} <span className="muted">({c.storeName})</span></>} votes={c.votes} percent={c.percent} />
           ))}
-          {data.candidates?.length === 0 && <p className="muted">승인된 후보가 없습니다.</p>}
+          {data.mode !== "REFERENDUM" && data.candidates?.length === 0 && <p className="muted">승인된 후보가 없습니다.</p>}
         </div>
       </>)}
       {data && !data.election && <p>등록된 선거가 없습니다.</p>}

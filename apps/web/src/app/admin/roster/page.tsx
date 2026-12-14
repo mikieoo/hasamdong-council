@@ -58,7 +58,7 @@ export default function RosterPage() {
   });
 
   if (!ready) return <main />;
-  if (!token) return <main><h1>유권자 명부</h1><p>먼저 <Link href="/admin">관리자 로그인</Link>을 해주세요.</p></main>;
+  if (!token) return <main><h1>유권자 명부</h1><p>먼저 <Link href="/admin">관리자 로그인</Link>을 해 주세요.</p></main>;
 
   return (
     <main style={{ maxWidth: 900 }}>

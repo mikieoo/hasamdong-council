@@ -5,7 +5,7 @@ export default function Home() {
   return (
     <main>
       <section className="hero">
-        <h1>하삼동커피 전국가맹점협의회</h1>
+        <h1>하삼동커피 전국 가맹점주 협의회</h1>
         <p>공정하고 투명한 협의회 · 가맹점주의 권익과 상생을 위한 첫걸음</p>
       </section>
 

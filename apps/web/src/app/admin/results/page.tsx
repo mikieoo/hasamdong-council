@@ -61,7 +61,7 @@ export default function Results() {
           <h2>{data.election.title} <span className="tag">{PHASE[data.phase ?? ""] ?? data.phase}</span></h2>
           <div className="row" style={{ gap: 32 }}>
             <div><div className="muted">투표율</div><strong style={{ fontSize: "1.6rem" }}>{data.turnout}%</strong></div>
-            <div><div className="muted">투표 완료 점포</div><strong style={{ fontSize: "1.6rem" }}>{data.voted}</strong> / {data.eligible}</div>
+            <div><div className="muted">투표 완료</div><strong style={{ fontSize: "1.6rem" }}>{data.voted}</strong> / {data.eligible}명</div>
           </div>
         </div>
         <div className="card">

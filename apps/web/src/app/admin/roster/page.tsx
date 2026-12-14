@@ -1,4 +1,5 @@
 "use client";
+import AdminNav from "@/components/AdminNav";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
@@ -61,7 +62,7 @@ export default function RosterPage() {
 
   return (
     <main style={{ maxWidth: 900 }}>
-      <p><Link href="/admin">← 후보 접수 목록</Link></p>
+      <AdminNav />
       <h1>유권자 명부 가져오기</h1>
       <div className="card">
         <p className="muted">

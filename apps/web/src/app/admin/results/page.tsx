@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import AdminNav from "@/components/AdminNav";
 import { api } from "@/lib/api";
 import { loadAdminToken } from "@/lib/adminToken";
 
@@ -53,7 +54,7 @@ export default function Results() {
   return (
     <main style={{ maxWidth: 900 }}>
       <h1>선거 집계</h1>
-      <p><Link href="/admin">← 후보 접수 목록</Link></p>
+      <AdminNav />
       {err && <p className="err" role="alert">{err}</p>}
       {data?.election && (<>
         <div className="card">

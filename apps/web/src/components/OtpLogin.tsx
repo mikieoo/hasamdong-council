@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { api } from "@/lib/api";
+import { formatPhone } from "@/lib/phone";
 
 // SMS 본인인증 (번호 입력 → 인증번호 확인). 성공하면 세션 토큰을 부모에게 전달한다.
 export default function OtpLogin({ onVerified }: { onVerified: (token: string) => void | Promise<void> }) {
@@ -24,7 +25,7 @@ export default function OtpLogin({ onVerified }: { onVerified: (token: string) =
     <>
       {step === "phone" && (<>
         <label>휴대폰 번호 (협의회 명부에 등록된 번호)</label>
-        <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="010-0000-0000" inputMode="tel" />
+        <input value={phone} onChange={(e) => setPhone(formatPhone(e.target.value))} placeholder="010-0000-0000" inputMode="tel" />
         <p><button disabled={busy || !phone} onClick={sendCode}>인증번호 받기</button></p>
       </>)}
       {step === "code" && (<>

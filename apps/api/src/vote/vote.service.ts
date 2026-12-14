@@ -23,7 +23,7 @@ export class VoteService {
     return this.prisma.candidate.findMany({
       where: { electionId, status: 'APPROVED' },
       orderBy: { number: 'asc' },
-      select: { id: true, number: true, name: true, intro: true, pledge: true, store: { select: { name: true } } },
+      select: { id: true, number: true, name: true, intro: true, pledge: true, photo: true, store: { select: { name: true } } },
     });
   }
 
@@ -41,7 +41,7 @@ export class VoteService {
       mode: (candidates.length === 1 ? 'REFERENDUM' : 'CHOICE') as VoteMode,
       store: store && { name: store.name, ownerName: store.ownerName },
       hasVoted: !!voted,
-      candidates: candidates.map((c) => ({ id: c.id, number: c.number, name: c.name, intro: c.intro, pledge: c.pledge, storeName: c.store.name })),
+      candidates: candidates.map((c) => ({ id: c.id, number: c.number, name: c.name, intro: c.intro, pledge: c.pledge, photo: c.photo, storeName: c.store.name })),
     };
   }
 

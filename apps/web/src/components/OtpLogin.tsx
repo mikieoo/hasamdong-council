@@ -10,12 +10,16 @@ export default function OtpLogin({ onVerified }: { onVerified: (token: string) =
   const [code, setCode] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [devCode, setDevCode] = useState(""); // 로컬 개발 모드에서만 서버가 돌려준다
 
   async function run(fn: () => Promise<void>) {
     setBusy(true); setErr("");
     try { await fn(); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   }
-  const sendCode = () => run(async () => { await api("/auth/otp/request", { body: { phone } }); setStep("code"); });
+  const sendCode = () => run(async () => {
+    const r = await api<{ devCode?: string }>("/auth/otp/request", { body: { phone } });
+    setDevCode(r.devCode ?? ""); setStep("code");
+  });
   const verify = () => run(async () => {
     const { token } = await api<{ token: string }>("/auth/otp/verify", { body: { phone, code } });
     await onVerified(token);
@@ -29,6 +33,7 @@ export default function OtpLogin({ onVerified }: { onVerified: (token: string) =
         <p><button disabled={busy || !phone} onClick={sendCode}>인증번호 받기</button></p>
       </>)}
       {step === "code" && (<>
+        {devCode && <p className="muted">[개발 모드] 인증번호: <strong>{devCode}</strong></p>}
         <label>인증번호 6자리</label>
         <input value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" maxLength={6} />
         <div className="row" style={{ marginTop: 12 }}>

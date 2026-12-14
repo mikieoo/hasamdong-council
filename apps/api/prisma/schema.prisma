@@ -80,6 +80,7 @@ model Candidate {
   phone       String
   intro       String          @default("")
   pledge      String          @default("")
+  photo       String? // 후보 사진(data:image/jpeg;base64,...). 개인정보라 코드 저장소가 아닌 DB 에만 둔다
   status      CandidateStatus @default(PENDING)
   number      Int?
   createdAt   DateTime        @default(now())

@@ -49,7 +49,17 @@ export default function RosterPage() {
     try { await fn(); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   }
 
-  const doPreview = () => run(async () => { setPreview(await api<Preview>("/admin/roster/preview", { token, body: { csv } })); });
+  const toggleActive = (s: Roster["stores"][number]) => {
+    const next = !s.active;
+    if (!window.confirm(`${s.name} (${s.ownerName}) 을(를) ${next ? "활성화" : "비활성화"}할까요?\n${next ? "인증·투표가 가능해집니다." : "인증·투표가 불가능해집니다."}`)) return;
+    return run(async () => {
+      await api(`/admin/roster/${encodeURIComponent(s.code)}/active`, { method: "PATCH", token, body: { active: next } });
+      setMsg(`${s.name}: ${next ? "활성화" : "비활성화"}했습니다`);
+      await loadRoster(token);
+    });
+  };
+
+  const doPreview =() => run(async () => { setPreview(await api<Preview>("/admin/roster/preview", { token, body: { csv } })); });
   const doCommit = () => run(async () => {
     const r = await api<{ summary: Summary }>("/admin/roster/commit", { token, body: { csv } });
     setMsg(`가져오기 완료: 점포 ${r.summary.stores}개 (신규 ${r.summary.newStores}, 갱신 ${r.summary.updatedStores}), 휴대폰 ${r.summary.phones}개`);
@@ -94,12 +104,18 @@ export default function RosterPage() {
       <h2>현재 명부 {roster ? `(${roster.total}개 점포)` : ""}</h2>
       <div className="card" style={{ overflowX: "auto" }}>
         <table>
-          <thead><tr><th>코드</th><th>점포</th><th>점주</th><th>휴대폰</th><th>상태</th></tr></thead>
+          <thead><tr><th>코드</th><th>점포</th><th>점주</th><th>휴대폰</th><th>상태</th><th>관리</th></tr></thead>
           <tbody>
             {roster?.stores.map((s) => (
-              <tr key={s.code}><td>{s.code}</td><td>{s.name}</td><td>{s.ownerName}</td><td>{s.phones.join(", ")}</td><td>{s.active ? "활성" : "비활성"}</td></tr>
+              <tr key={s.code}>
+                <td>{s.code}</td><td>{s.name}</td><td>{s.ownerName}</td><td>{s.phones.join(", ")}</td><td>{s.active ? "활성" : "비활성"}</td>
+                <td style={{ whiteSpace: "nowrap" }}>
+                  <button className="ghost" style={{ padding: "4px 12px", fontSize: ".82rem", fontWeight: 600, borderRadius: 8 }}
+                    disabled={busy || (!s.active && s.phones.length === 0)} onClick={() => toggleActive(s)}>{s.active ? "비활성화" : "활성화"}</button>
+                </td>
+              </tr>
             ))}
-            {roster && roster.stores.length === 0 && <tr><td colSpan={5} className="muted">등록된 명부가 없습니다.</td></tr>}
+            {roster && roster.stores.length === 0 && <tr><td colSpan={6} className="muted">등록된 명부가 없습니다.</td></tr>}
           </tbody>
         </table>
       </div>

@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { AuditService } from '../common/audit.service';
 import { PrismaService } from '../common/prisma.service';
@@ -51,6 +51,19 @@ export class RosterService {
       await this.audit.record(actor, 'ROSTER_IMPORT', p.summary, tx); // 번호 등 개인정보는 로그에 남기지 않음
     });
     return { ok: true, summary: p.summary };
+  }
+
+  // 점포 활성/비활성 전환. 비활성 점포는 인증·투표가 불가능하다. 번호가 없는 점포는 활성화할 수 없다.
+  async setActive(actor: string, code: string, active: boolean) {
+    const store = await this.prisma.store.findUnique({ where: { code }, include: { _count: { select: { phones: true } } } });
+    if (!store) throw new NotFoundException('점포를 찾을 수 없습니다');
+    if (active && store._count.phones === 0) throw new BadRequestException('등록된 휴대폰이 없어 활성화할 수 없습니다. CSV로 번호를 먼저 등록해 주세요');
+    if (store.active === active) return { ok: true, code, active };
+    await this.prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+      await tx.store.update({ where: { code }, data: { active } });
+      await this.audit.record(actor, active ? 'STORE_ACTIVATE' : 'STORE_DEACTIVATE', { code }, tx);
+    });
+    return { ok: true, code, active };
   }
 
   // 현황: 휴대폰은 뒤 4자리만 노출
